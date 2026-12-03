@@ -59,6 +59,8 @@ Run `make help` for the full list of targets.
 - [Backups](docs/backups.md): backup types, restore, retention, remote copy
   and scheduling.
 - [Updates](docs/updates.md): image versions, updates and rollback.
+- [Proxmox](docs/proxmox.md): virtual machines to run the services on a
+  Proxmox host.
 - [Project structure](docs/project-structure.md): layout, environment files and
   how to add a service.
 - [Contributing](docs/contributing.md): commit conventions.
