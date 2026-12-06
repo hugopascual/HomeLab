@@ -21,7 +21,7 @@ services:
       - manyfold_redis
 
   manyfold_db:
-    image: postgres:17.12
+    image: postgres:19.0
     hostname: manyfold_db
     container_name: manyfold_db
     restart: always
