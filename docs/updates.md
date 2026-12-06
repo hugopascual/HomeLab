@@ -48,4 +48,6 @@ make restore-<service> BACKUP=volumes-<timestamp before the update>.tar.gz
 ```
 
 The `update-<service>` of the rollback makes a backup of the failed version
-first, so restore the previous one by name.
+first, so restore the previous one by name. Tools with hot backups only (see
+[backups](backups.md)) are rolled back with their export:
+`make restore-<service> BACKUP=export-<timestamp before the update>.tar.gz`.

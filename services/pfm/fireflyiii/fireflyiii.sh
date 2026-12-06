@@ -87,7 +87,9 @@ fireflyiii_destroy_docker(){
     docker_volumes_delete "$FIREFLYIII_BASE_VOLUMES_PATH" || exit 1
 }
 
-# Database dump and uploads export
+# Hot export of the database and the uploads, made while Firefly III is running.
+# --single-transaction takes a consistent snapshot of the InnoDB tables without
+# locking them, so the service is not stopped.
 fireflyiii_export_docker(){
     load_fireflyiii_env || return 1
 
@@ -98,7 +100,7 @@ fireflyiii_export_docker(){
 
     echo "Creating database dump..."
     if ! docker exec -e MYSQL_PWD="$MYSQL_PASSWORD" fireflyiii_db \
-        mariadb-dump -u "$MYSQL_USER" "$MYSQL_DATABASE" > "$work_dir/database.sql"; then
+        mariadb-dump --single-transaction -u "$MYSQL_USER" "$MYSQL_DATABASE" > "$work_dir/database.sql"; then
         echo "ERROR: database dump failed!" >&2
         rm -rf "$work_dir"
         return 1
@@ -171,22 +173,36 @@ fireflyiii_import_docker(){
     docker restart fireflyiii_core
 }
 
+# The backup is only the hot export, so the service is never stopped
 fireflyiii_backup_docker(){
     if ! docker_project_deployed "$FIREFLYIII_COMPOSE_PROJECT"; then
         echo "Firefly III is not deployed, skipping backup"
         return 0
     fi
 
-    if docker_project_running "$FIREFLYIII_COMPOSE_PROJECT"; then
-        fireflyiii_export_docker || exit 1
-    else
-        echo "WARNING: Firefly III is not running, skipping database export" >&2
+    if ! docker_project_running "$FIREFLYIII_COMPOSE_PROJECT"; then
+        echo "ERROR: Firefly III is not running, the export needs it running" >&2
+        exit 1
     fi
 
-    docker_volumes_backup "$FIREFLYIII_COMPOSE_PROJECT" "$FIREFLYIII_BASE_VOLUMES_PATH" "$FIREFLYIII_BACKUP_PATH" || exit 1
+    fireflyiii_export_docker || exit 1
 }
 
-# $1 Backup file name (optional, newest volumes backup by default)
+##
+# Restore an export or an old cold copy of the volumes.
+# $1 Backup file name (optional, newest export by default)
+##
 fireflyiii_restore_backup_docker(){
-    docker_restore "$FIREFLYIII_COMPOSE_PROJECT" "$FIREFLYIII_BASE_VOLUMES_PATH" "$FIREFLYIII_BACKUP_PATH" "$1" fireflyiii_import_docker || exit 1
+    local backup_name="$1"
+
+    if [[ -z "$backup_name" ]]; then
+        backup_name="$(backup_latest "$FIREFLYIII_BACKUP_PATH" export)"
+        if [[ -z "$backup_name" ]]; then
+            echo "ERROR: no exports found in $FIREFLYIII_BACKUP_PATH" >&2
+            exit 1
+        fi
+        echo "No backup provided. Using latest export: $backup_name"
+    fi
+
+    docker_restore "$FIREFLYIII_COMPOSE_PROJECT" "$FIREFLYIII_BASE_VOLUMES_PATH" "$FIREFLYIII_BACKUP_PATH" "$backup_name" fireflyiii_import_docker || exit 1
 }

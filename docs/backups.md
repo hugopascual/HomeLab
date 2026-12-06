@@ -10,11 +10,12 @@ logic lives in [lib/backup.sh](../lib/backup.sh) and
 | File                         | Type          | Description                                                  |
 | ---------------------------- | ------------- | ------------------------------------------------------------ |
 | `volumes-<timestamp>.tar.gz` | Cold copy     | Whole volumes directory of the tool, taken with it stopped   |
-| `export-<timestamp>.<ext>`   | Application   | Native export of the application, portable between versions |
+| `export-<timestamp>.<ext>`   | Application   | Native export of the application, made while it is running  |
 
 Every file has its `<file>.sha256`, checked before any restore.
 
-- **Cold copy**: every docker tool has it. The compose project is stopped, the
+- **Cold copy**: every docker tool has it, except the ones whose export is
+  complete and consistent on its own (see below). The compose project is stopped, the
   volumes directory (`$DEPLOYMENTS_DOCKER_VOLUMES/<tool>`) is archived from a
   helper container (so files owned by any user are included with their
   ownership) and the project is started again if it was running. It is the
@@ -22,13 +23,17 @@ Every file has its `<file>.sha256`, checked before any restore.
 - **Application export**: only for tools with a native export, made before the
   cold copy while the application is running. Useful to restore into a newer
   version or a fresh installation.
+- **Hot backup only**: when the export of a tool already holds all its data
+  and is consistent (e.g. a database dump taken in a single transaction), the
+  cold copy is skipped and the tool is never stopped. Its restore uses the
+  newest export by default. Old cold copies can still be restored by name.
 
 | Service   | Tool                | Cold copy | Export                          |
 | --------- | ------------------- | --------- | ------------------------------- |
 | `dns`     | Pi-hole             | ✅        | Teleporter (`.zip`)             |
 | `ingress` | Nginx Proxy Manager | ✅        | —                               |
 | `vpn`     | WGDashboard         | ✅        | —                               |
-| `pfm`     | Firefly III         | ✅        | Database dump + uploads (`.tar.gz`) |
+| `pfm`     | Firefly III         | — (hot only) | Database dump + uploads (`.tar.gz`) |
 
 `external_ddns` (Duck DNS) has no persistent data, so it has no backups.
 
@@ -37,8 +42,8 @@ Tools that are not deployed on the host are skipped.
 ## Usage
 
 ```bash
-make backup-<service>                    # Export (if any) + cold copy
-make restore-<service>                   # Restore the newest cold copy
+make backup-<service>                    # Export (if any) + cold copy (unless hot only)
+make restore-<service>                   # Restore the newest cold copy (export if hot only)
 make restore-<service> BACKUP=<file>     # Restore a given cold copy or export
 make backup-all                          # Backup of every service
 ```

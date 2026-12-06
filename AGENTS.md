@@ -78,7 +78,10 @@ Guidelines for AI agents working on this repository. Read
 
 - Use [lib/backup.sh](lib/backup.sh): every docker tool with persistent data
   implements backup and restore with `docker_volumes_backup` and
-  `docker_restore`, plus an application export when it has one.
+  `docker_restore`, plus an application export when it has one. A tool whose
+  export is complete and consistent while running (e.g. a database dump with
+  `--single-transaction` plus its files) can use only the export, so it is
+  never stopped; its restore defaults to the newest export.
 - Backups of tools that are not deployed are skipped
   (`docker_project_deployed`), so `backup-all` works on any host.
 - Backup files follow `volumes-<timestamp>.tar.gz` and
