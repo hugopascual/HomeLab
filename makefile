@@ -1,5 +1,5 @@
 # Services with a services/<service>/<service>.sh script
-SERVICES := external_ddns dns vpn ingress torrent pfm
+SERVICES := external_ddns dns vpn ingress torrent pfm models3d
 
 .PHONY: help check status logs \
 		backup-all schedule-backups unschedule-backups \

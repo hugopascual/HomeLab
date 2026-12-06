@@ -34,6 +34,7 @@ Every file has its `<file>.sha256`, checked before any restore.
 | `ingress` | Nginx Proxy Manager | ✅        | —                               |
 | `vpn`     | WGDashboard         | ✅        | —                               |
 | `pfm`     | Firefly III         | — (hot only) | Database dump + uploads (`.tar.gz`) |
+| `models3d` | Manyfold           | — (hot only) | Database dump (`.sql.gz`), models in the NAS |
 
 `external_ddns` (Duck DNS) has no persistent data, so it has no backups.
 

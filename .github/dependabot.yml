@@ -6,6 +6,7 @@ updates:
       - "/services/dns/pihole"
       - "/services/external_ddns/duckdns"
       - "/services/ingress/nginx"
+      - "/services/models3d/manyfold"
       - "/services/pfm/fireflyiii"
       - "/services/vpn/wgdashboard"
     schedule:

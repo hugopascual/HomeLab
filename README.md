@@ -15,6 +15,7 @@ same host or spread across several ones. See [architecture](docs/architecture.md
 | `ingress`       | Nginx Proxy Manager                          |
 | `external_ddns` | Duck DNS                                     |
 | `pfm`           | Firefly III                                  |
+| `models3d`      | Manyfold                                     |
 | `torrent`       | qBittorrent, Jackett, Sonarr, Radarr (WIP)   |
 | `drive`         | Nextcloud (WIP)                              |
 

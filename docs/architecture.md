@@ -41,5 +41,6 @@ HTTPS port. Ports 80 and 443 are reserved to the ingress.
 | VPN                            | 10001        | WGDashboard                           |
 | Ingress                        | 10002        | Nginx Proxy Manager admin panel       |
 | Personal Finance Manager (pfm) | 10100        | Firefly III                           |
+| 3D Models Library (models3d)   | 10101        | Manyfold                              |
 
 Ports are configured in each `services/<service>/.env`.

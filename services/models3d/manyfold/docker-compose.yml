@@ -1,0 +1,53 @@
+services:
+  manyfold_app:
+    image: manyfold3d/manyfold:0.154.4
+    hostname: manyfold_app
+    container_name: manyfold_app
+    restart: always
+    ports:
+      - "$MANYFOLD_WEB_INTERFACE_PORT:3214"
+    volumes:
+      # Add it as a library in the web interface with this path
+      - manyfold_library:/libraries/models
+    env_file:
+      - ./.env.manyfold
+    environment:
+      DATABASE_ADAPTER: postgresql
+      DATABASE_HOST: manyfold_db
+      DATABASE_PORT: 5432
+      REDIS_URL: redis://manyfold_redis:6379/1
+    depends_on:
+      - manyfold_db
+      - manyfold_redis
+
+  manyfold_db:
+    image: postgres:17.12
+    hostname: manyfold_db
+    container_name: manyfold_db
+    restart: always
+    volumes:
+      - manyfold_db:/var/lib/postgresql/data
+    env_file:
+      - ./.db.env.manyfold
+
+  # Cache and background jobs queue, nothing to persist
+  manyfold_redis:
+    image: redis:7.4.8
+    hostname: manyfold_redis
+    container_name: manyfold_redis
+    restart: always
+
+volumes:
+  manyfold_db:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: "$MANYFOLD_DB_PATH"
+  # Models library in the NAS. Mounted by Docker when the app starts.
+  manyfold_library:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=$MANYFOLD_LIBRARY_NFS_SERVER,$MANYFOLD_LIBRARY_NFS_OPTIONS"
+      device: ":$MANYFOLD_LIBRARY_NFS_PATH"
